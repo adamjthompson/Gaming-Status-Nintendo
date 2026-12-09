@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- Installing and updating now download a ready-built image instead of building the app on your Home Assistant machine, so they take seconds instead of several minutes. If this update fails, uninstall the app and install it again. You'll need to sign in to the secondary account again.
+
 ## 0.1.2
 
 - Fixed the app stopping when Nintendo rejects a sign-in. Nintendo's error codes were sent to the web UI as HTTP statuses, which crashed it.

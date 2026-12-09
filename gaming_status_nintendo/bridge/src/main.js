@@ -5,7 +5,7 @@ import { loadConfig } from './config.js';
 import { createLogger } from './log.js';
 import { Store } from './store.js';
 import { mapPresence } from './presence.js';
-import { startServer } from './server.js';
+import { HttpError, startServer } from './server.js';
 
 const PKG = JSON.parse(await fs.readFile(
     path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf-8'));
@@ -170,11 +170,8 @@ const app = {
                 publisher.setAvailable(false);
                 log.info('Signed out');
                 return undefined;
-            default: {
-                const err = new Error('Not found');
-                err.status = 404;
-                throw err;
-            }
+            default:
+                throw new HttpError(404, 'Not found');
         }
     },
 };

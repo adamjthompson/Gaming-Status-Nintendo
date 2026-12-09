@@ -167,6 +167,18 @@ export class NintendoClient {
                 await this.signOut();
                 throw new SignInRequiredError('Nintendo signed the secondary account out. Sign in again.');
             }
+            if (err instanceof CoralErrorResponse && err.status === CoralStatus.NSA_NOT_LINKED) {
+                // Signing in again can't work until the account is linked, so
+                // the session token is dropped rather than retried every update.
+                await this.signOut();
+                throw new SignInRequiredError('This Nintendo Account isn\'t linked to a Nintendo Switch ' +
+                    'user. On a Switch, add a user and link it to this account (you can remove the user ' +
+                    'afterwards), then sign in again.');
+            }
+            if (err instanceof CoralErrorResponse && err.status === CoralStatus.UPGRADE_REQUIRED) {
+                throw new UserError('nxapi doesn\'t support the current Nintendo Switch Online app yet. ' +
+                    'Update Gaming Status Nintendo when a new version is available.');
+            }
             if (err instanceof Error && /Remote configuration prevents Coral authentication/.test(err.message)) {
                 throw new UserError('nxapi doesn\'t support the current Nintendo Switch Online app yet. ' +
                     'Update Gaming Status Nintendo when a new version is available.');

@@ -56,6 +56,7 @@ The web UI has no login of its own. Don't expose port 8099 outside your network,
 ## Troubleshooting
 
 - **"Nintendo signed the secondary account out"**: the saved sign-in expired or was revoked. Sign in again.
+- **"This Nintendo Account isn't linked to a Nintendo Switch user"**: the account you signed in with has never been linked to a user on a Switch. Do setup step 1 on a Switch, then sign in again. Check that you signed in with the secondary account you linked, not another one.
 - **"nxapi doesn't support the current Nintendo Switch Online app yet"**: Nintendo released a new app version. Update this app when a new version is out.
 - **A player is always `Offline`**: check that they are friends with the secondary account and show their online status to it (setup step 3).
 - **The game shows up to a minute late**: that's the update interval.

@@ -11,25 +11,33 @@ const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.
 const MAX_BODY_BYTES = 64 * 1024;
 
 function sendJson(res, status, body) {
+    if (res.headersSent) {
+        res.end();
+        return;
+    }
     res.writeHead(status, {'Content-Type': 'application/json', 'Cache-Control': 'no-store'});
     res.end(JSON.stringify(body));
+}
+
+/** An error the web UI answers with this HTTP status. */
+export class HttpError extends Error {
+    constructor(status, message) {
+        super(message);
+        this.httpStatus = status;
+    }
 }
 
 async function readJsonBody(req) {
     // Requiring JSON means a plain cross-site form post can't reach the API.
     if (!String(req.headers['content-type'] || '').startsWith('application/json')) {
-        const err = new Error('Expected JSON');
-        err.status = 415;
-        throw err;
+        throw new HttpError(415, 'Expected JSON');
     }
     let size = 0;
     const chunks = [];
     for await (const chunk of req) {
         size += chunk.length;
         if (size > MAX_BODY_BYTES) {
-            const err = new Error('Request too large');
-            err.status = 413;
-            throw err;
+            throw new HttpError(413, 'Request too large');
         }
         chunks.push(chunk);
     }
@@ -75,8 +83,10 @@ export function startServer({port, allowedClients, log, app, UserError}) {
                 sendJson(res, 400, {error: err.message});
             } else if (err instanceof SyntaxError) {
                 sendJson(res, 400, {error: 'Invalid JSON'});
-            } else if (err.status) {
-                sendJson(res, err.status, {error: err.message});
+            } else if (err instanceof HttpError) {
+                // Not err.status: nxapi's errors use that for Nintendo's own
+                // codes (9407 and so on), which aren't HTTP statuses.
+                sendJson(res, err.httpStatus, {error: err.message});
             } else {
                 log.error('Web UI request failed:', err);
                 sendJson(res, 500, {error: 'Something went wrong. The app\'s log has the details.'});

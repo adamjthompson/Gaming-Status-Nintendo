@@ -1,14 +1,11 @@
 # For Home Assistant Container or Core, which have no app store.
 # Fill in the MQTT settings below, then:
 #   docker compose -f docker-compose.example.yml up -d --build
-# Keep the build args in step with gaming_status_nintendo/build.yaml.
+# The nxapi version and client ID come from gaming_status_nintendo/Dockerfile.
 services:
   gaming-status-nintendo:
     build:
       context: ./gaming_status_nintendo
-      args:
-        NXAPI_REF: 47c9d35d9d51d33e62dd6d3733b616e0ad31b02b
-        NXAPI_AUTH_CLIENT_ID: tJOd0TY15_uS4hcJumgYdw
     restart: unless-stopped
     ports:
       # The web UI has no login: keep it on your own network.

@@ -1,0 +1,14 @@
+build_from:
+  aarch64: node:22-bookworm-slim
+  amd64: node:22-bookworm-slim
+args:
+  # nxapi is built from this exact commit. Nintendo changes break nxapi from
+  # time to time, and fixes often land on nxapi's main branch before a
+  # release, so bump this (and the app version) when nxapi publishes a fix.
+  # 47c9d35 = "Coral 3.5.0", 2026-09-09.
+  NXAPI_REF: 47c9d35d9d51d33e62dd6d3733b616e0ad31b02b
+  # The public client ID registered for this app at
+  # https://nxapi-auth.fancy.org.uk. Required by the public token service.
+  # Not a secret: every install shares it. Test with a separate development
+  # ID through the app's nxapi_auth_client_id option, not by changing this.
+  NXAPI_AUTH_CLIENT_ID: tJOd0TY15_uS4hcJumgYdw

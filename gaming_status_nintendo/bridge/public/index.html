@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaming Status Nintendo</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fafafa; --card: #fff; --text: #1c1c1c; --muted: #616161;
+    --border: #e0e0e0; --accent: #e60012; --ok: #2e7d32; --warn-bg: #fff4e5; --err: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111; --card: #1c1c1c; --text: #e1e1e1; --muted: #9e9e9e;
+      --border: #333; --warn-bg: #3a2a12; --err: #f2b8b5; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  section { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; margin-bottom: 16px; }
+  .notice { background: var(--warn-bg); }
+  ol { padding-left: 20px; margin: 8px 0 16px; }
+  li { margin-bottom: 6px; }
+  button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--accent);
+    background: var(--accent); color: #fff; cursor: pointer; }
+  button.secondary { background: transparent; color: var(--text); border-color: var(--border); }
+  button:disabled { opacity: .5; cursor: default; }
+  input[type=text] { width: 100%; font: inherit; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text); margin: 4px 0 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .error { color: var(--err); margin: 8px 0 0; }
+  .muted { color: var(--muted); }
+  .friends { list-style: none; padding: 0; margin: 0 0 16px; }
+  .friends li { display: flex; align-items: center; gap: 12px; padding: 8px 0;
+    border-bottom: 1px solid var(--border); }
+  .friends li:last-child { border-bottom: 0; }
+  .friends img { width: 36px; height: 36px; border-radius: 50%; background: var(--border); }
+  .friends label { flex: 1; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .state { color: var(--muted); font-size: 13px; }
+  .ok { color: var(--ok); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Gaming Status Nintendo</h1>
+  <p class="sub">Publishes your players' Nintendo Switch status to Home Assistant for Gaming Status.</p>
+
+  <section id="loading"><p class="muted">Loading…</p></section>
+
+  <section id="consent" class="notice" hidden>
+    <h2>Before you sign in</h2>
+    <p>This app reads Nintendo Switch Online friend presence through an unofficial API, using
+      <a href="https://github.com/samuelthomas2774/nxapi" target="_blank" rel="noopener">nxapi</a>.
+      Nintendo can change that API at any time, which stops tracking until the app is updated.</p>
+    <p>To sign in, the app has to use a <strong>third-party service</strong>,
+      <a href="https://github.com/samuelthomas2774/nxapi-znca-api" target="_blank" rel="noopener">nxapi-znca-api</a>,
+      which isn't run by Nintendo. The account's Nintendo Account id_token, its Nintendo Switch
+      Online token, and all data sent to and received from Nintendo Switch Online are sent to that service.</p>
+    <p>Use a <strong>secondary Nintendo Account</strong> made for this, not your own: it only needs
+      to be friends with the players you want to track.</p>
+    <label class="row"><input type="checkbox" id="consent-check"> I understand, and agree to data being sent to this third-party service.</label>
+    <p class="row" style="margin-top:12px"><button id="consent-button" disabled>Continue</button></p>
+  </section>
+
+  <section id="signin" hidden>
+    <h2>Sign in with the secondary Nintendo Account</h2>
+    <p id="no-client" class="error" hidden>This build of the app has no nxapi-auth client ID, so
+      signing in won't work. See the app's documentation.</p>
+    <ol>
+      <li><button id="open-signin">Open Nintendo sign-in</button><br>
+        <span class="muted">Opens in a new tab. Sign in with the <strong>secondary</strong> account.</span></li>
+      <li>On the <strong>Linking an External Account</strong> page, right-click (on a phone,
+        long-press) <strong>Select this person</strong> and copy the link. It starts with
+        <code>npf71b963c1b7b6d119://auth</code>.</li>
+      <li>Paste the link here:
+        <input type="text" id="link" placeholder="npf71b963c1b7b6d119://auth#…" autocomplete="off" spellcheck="false">
+        <button id="finish-signin">Sign in</button></li>
+    </ol>
+    <p id="signin-error" class="error" hidden></p>
+  </section>
+
+  <section id="account" hidden>
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Signed in as <span id="account-name"></span></h2>
+      <button id="signout" class="secondary">Sign out</button>
+    </div>
+    <p id="update-status" class="muted" style="margin:8px 0 0"></p>
+    <p id="poll-error" class="error" hidden></p>
+  </section>
+
+  <section id="friends-section" hidden>
+    <h2>Players to track</h2>
+    <p class="muted">Each player you tick gets a <code>sensor.nintendo_*</code> sensor to pick in Gaming Status.
+      Players must show their online status to this account (Friends, or Best Friends with this account marked as one).</p>
+    <p id="no-friends" class="muted" hidden>This account has no friends yet. Send each player a friend request from it.</p>
+    <ul id="friends" class="friends"></ul>
+    <div class="row"><button id="save-tracked">Save</button><span id="saved" class="ok" hidden>Saved</span></div>
+  </section>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let status = null;
+  let editingTracked = false;
+
+  async function api(action, body) {
+    const res = await fetch(action === 'status' ? 'api/status' : 'api/' + action, action === 'status' ? {} : {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body || {}),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Request failed (' + res.status + ')');
+    return data;
+  }
+
+  function show(id, visible) { $(id).hidden = !visible; }
+
+  function render() {
+    show('loading', false);
+    show('consent', !status.consented);
+    show('signin', status.consented && !status.signed_in);
+    show('no-client', !status.client_id_configured);
+    show('account', status.signed_in);
+    show('friends-section', status.signed_in && (status.friends.length > 0 || status.last_update));
+
+    if (status.signed_in) {
+      $('account-name').textContent = status.account?.name || 'the secondary account';
+      $('update-status').textContent = status.last_update ?
+        'Last update: ' + new Date(status.last_update).toLocaleTimeString() +
+        ' · checks every ' + status.update_interval + ' seconds' : 'Waiting for the first update…';
+    }
+    $('poll-error').textContent = status.last_error || '';
+    show('poll-error', Boolean(status.last_error) && status.signed_in);
+    if (!status.signed_in && status.last_error) {
+      $('signin-error').textContent = status.last_error;
+      show('signin-error', true);
+    }
+
+    if (!editingTracked) renderFriends();
+  }
+
+  function renderFriends() {
+    const list = $('friends');
+    list.replaceChildren();
+    show('no-friends', status.friends.length === 0);
+    for (const friend of status.friends) {
+      const li = document.createElement('li');
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.value = friend.nsa_id;
+      box.checked = friend.tracked;
+      box.addEventListener('change', () => { editingTracked = true; show('saved', false); });
+      const img = document.createElement('img');
+      img.alt = '';
+      if (friend.image_url) img.src = friend.image_url;
+      const text = document.createElement('div');
+      const name = document.createElement('div');
+      name.textContent = friend.name;
+      const state = document.createElement('div');
+      state.className = 'state';
+      state.textContent = friend.state;
+      text.append(name, state);
+      label.append(box, img, text);
+      li.append(label);
+      list.append(li);
+    }
+  }
+
+  async function refresh() {
+    try {
+      status = await api('status');
+      render();
+    } catch (err) {
+      $('loading').textContent = 'Couldn\'t reach the app: ' + err.message;
+    }
+  }
+
+  async function run(button, action, body, errorId) {
+    button.disabled = true;
+    if (errorId) show(errorId, false);
+    try {
+      const result = await api(action, body);
+      if (result && 'signed_in' in result) { status = result; render(); }
+      return result;
+    } catch (err) {
+      if (errorId) { $(errorId).textContent = err.message; show(errorId, true); }
+      else alert(err.message);
+      return null;
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  $('consent-check').addEventListener('change', e => { $('consent-button').disabled = !e.target.checked; });
+  $('consent-button').addEventListener('click', e => run(e.target, 'consent'));
+
+  $('open-signin').addEventListener('click', async e => {
+    // Opened before the request so the browser doesn't block it as a pop-up.
+    const tab = window.open('about:blank', '_blank');
+    if (tab) tab.opener = null;
+    const result = await run(e.target, 'login/start', {}, 'signin-error');
+    if (result && result.url && tab) tab.location = result.url;
+    else if (result && result.url) window.open(result.url, '_blank', 'noopener');
+    else if (tab) tab.close();
+  });
+
+  $('finish-signin').addEventListener('click', async e => {
+    const result = await run(e.target, 'login/finish', {link: $('link').value}, 'signin-error');
+    if (result) $('link').value = '';
+  });
+
+  $('signout').addEventListener('click', e => {
+    if (confirm('Sign out? The players\' Nintendo sensors are removed from Home Assistant.')) {
+      editingTracked = false;
+      run(e.target, 'logout');
+    }
+  });
+
+  $('save-tracked').addEventListener('click', async e => {
+    const tracked = [...document.querySelectorAll('#friends input:checked')].map(box => box.value);
+    const result = await run(e.target, 'tracked', {tracked});
+    if (result) { editingTracked = false; renderFriends(); show('saved', true); }
+  });
+
+  refresh();
+  setInterval(refresh, 15000);
+</script>
+</body>
+</html>

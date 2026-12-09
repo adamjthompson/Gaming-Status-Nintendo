@@ -1,0 +1,88 @@
+// The web UI: the third-party notice, signing in with the secondary
+// account, and choosing which friends to track. Under Home Assistant it is
+// only reachable through ingress, which handles authentication.
+
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
+const MAX_BODY_BYTES = 64 * 1024;
+
+function sendJson(res, status, body) {
+    res.writeHead(status, {'Content-Type': 'application/json', 'Cache-Control': 'no-store'});
+    res.end(JSON.stringify(body));
+}
+
+async function readJsonBody(req) {
+    // Requiring JSON means a plain cross-site form post can't reach the API.
+    if (!String(req.headers['content-type'] || '').startsWith('application/json')) {
+        const err = new Error('Expected JSON');
+        err.status = 415;
+        throw err;
+    }
+    let size = 0;
+    const chunks = [];
+    for await (const chunk of req) {
+        size += chunk.length;
+        if (size > MAX_BODY_BYTES) {
+            const err = new Error('Request too large');
+            err.status = 413;
+            throw err;
+        }
+        chunks.push(chunk);
+    }
+    const text = Buffer.concat(chunks).toString('utf-8');
+    return text ? JSON.parse(text) : {};
+}
+
+/**
+ * @param {object} app  status() -> object; handle(action, body) -> object|undefined
+ * @param {typeof Error} UserError  errors whose message is shown to the user
+ */
+export function startServer({port, allowedClients, log, app, UserError}) {
+    const server = http.createServer(async (req, res) => {
+        const remote = String(req.socket.remoteAddress || '').replace(/^::ffff:/, '');
+        if (allowedClients.length && !allowedClients.includes(remote)) {
+            res.writeHead(403);
+            res.end();
+            return;
+        }
+
+        const url = new URL(req.url, 'http://localhost');
+        try {
+            if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
+                const html = await fs.readFile(path.join(PUBLIC_DIR, 'index.html'));
+                res.writeHead(200, {
+                    'Content-Type': 'text/html; charset=utf-8',
+                    'Cache-Control': 'no-store',
+                    'Content-Security-Policy': "default-src 'self'; img-src * data:; " +
+                        "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'",
+                });
+                res.end(html);
+            } else if (req.method === 'GET' && url.pathname === '/api/status') {
+                sendJson(res, 200, app.status());
+            } else if (req.method === 'POST' && url.pathname.startsWith('/api/')) {
+                const body = await readJsonBody(req);
+                const result = await app.handle(url.pathname.slice('/api/'.length), body);
+                sendJson(res, 200, result ?? app.status());
+            } else {
+                sendJson(res, 404, {error: 'Not found'});
+            }
+        } catch (err) {
+            if (err instanceof UserError) {
+                sendJson(res, 400, {error: err.message});
+            } else if (err instanceof SyntaxError) {
+                sendJson(res, 400, {error: 'Invalid JSON'});
+            } else if (err.status) {
+                sendJson(res, err.status, {error: err.message});
+            } else {
+                log.error('Web UI request failed:', err);
+                sendJson(res, 500, {error: 'Something went wrong. The app\'s log has the details.'});
+            }
+        }
+    });
+    server.listen(port, () => log.info(`Web UI listening on port ${port}`));
+    return server;
+}

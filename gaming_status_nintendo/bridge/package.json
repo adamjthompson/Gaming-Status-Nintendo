@@ -1,0 +1,17 @@
+{
+  "name": "gaming-status-nintendo",
+  "version": "0.1.0",
+  "description": "Publishes Nintendo Switch friend presence to Home Assistant over MQTT for Gaming Status",
+  "homepage": "https://github.com/adamjthompson/Gaming-Status-Nintendo",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "main": "src/main.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "mqtt": "5.17.0",
+    "nxapi": "file:/opt/nxapi"
+  }
+}

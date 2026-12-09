@@ -1,0 +1,19 @@
+configuration:
+  update_interval:
+    name: Update interval
+    description: >-
+      Seconds between checks of the secondary account's friend list, from 60
+      to 600. One check covers every tracked player.
+  log_level:
+    name: Log level
+    description: How much the app writes to its log. "debug" also logs nxapi's own messages.
+  znca_api_url:
+    name: Custom token server (advanced)
+    description: >-
+      The address of your own nxapi-znca-api compatible server, used instead
+      of the public one. Leave empty unless you run one. Not supported.
+  nxapi_auth_client_id:
+    name: nxapi-auth client ID (advanced)
+    description: >-
+      Replaces the client ID built into the app for the public token service.
+      Leave empty.

@@ -1,0 +1,61 @@
+# Gaming Status Nintendo
+
+This app gives [Gaming Status](https://github.com/adamjthompson/Gaming-Status) a Nintendo Switch sensor for each player: the game they're playing, or `Online` / `Offline`. It reads Nintendo Switch Online friend presence with [nxapi](https://github.com/samuelthomas2774/nxapi) and publishes it to Home Assistant over MQTT.
+
+## How it works
+
+Nintendo only shows a player's online status to their friends, not to the player. So the app signs in with a **secondary Nintendo Account** that is friends with each player. About once a minute it reads the friend list and updates one sensor per tracked player, `sensor.nintendo_<nickname>`.
+
+| Nintendo shows the player as | Sensor state | Main attributes |
+| --- | --- | --- |
+| Playing a game | The game's title | `image_url` (game icon), `platform` (`Nintendo Switch` or `Nintendo Switch 2`, when Nintendo reports it), `total_play_time` (minutes) |
+| Console on, no game open | `Online` | |
+| Offline | `Offline` | |
+
+Every sensor also has `presence_state` (Nintendo's own value: `ONLINE`, `PLAYING`, `INACTIVE` or `OFFLINE`), `nickname`, `avatar_url` and `nsa_id`. Sensors are **unavailable** while the app is stopped, signed out, or can't reach Nintendo.
+
+## Before you start: privacy and risk
+
+- **The app uses a third-party service.** Signing in to Nintendo Switch Online needs a value that only Nintendo's own app can make. The app gets it from [nxapi-znca-api](https://github.com/samuelthomas2774/nxapi-znca-api), a public service that isn't run by Nintendo. That service receives the secondary account's Nintendo Account id_token and Nintendo Switch Online token, and can see the data sent to and from Nintendo Switch Online. The app shows this notice and asks you to accept it before it contacts the service.
+- **The API is unofficial.** Nintendo doesn't offer it to other apps and can change it at any time. When that happens, tracking stops until nxapi and this app are updated.
+- **Use an account made for this.** Using a secondary account keeps your own account away from the third-party service and from automated use.
+
+## Requirements
+
+- An MQTT broker app (such as Mosquitto) and Home Assistant's MQTT integration.
+- A secondary Nintendo Account that has been linked to a Nintendo Switch user at least once. It doesn't need to stay on the console.
+
+## Setup
+
+1. **Create the secondary account** at [accounts.nintendo.com](https://accounts.nintendo.com). On a Switch, add a new user and link it to that account.
+2. **Add each player as a friend** of the secondary account, from that Switch user or from the Nintendo Switch app, and accept the requests.
+3. On each player's Switch, check **System Settings → Users → [player] → Display Online Status To**. **Friends** works. With **Best Friends**, mark the secondary account as a best friend.
+4. Start this app and open it from the sidebar (**Nintendo**).
+5. Read the notice and accept it.
+6. Select **Open Nintendo sign-in** and sign in with the **secondary** account. On the **Linking an External Account** page, right-click (on a phone, long-press) **Select this person**, copy the link, paste it into the app and select **Sign in**.
+7. Tick the players to track and select **Save**. Their sensors appear within a minute.
+8. In Gaming Status, check **Nintendo** under **Platforms to Track** and pick each player's sensor.
+
+To stop tracking a player, untick them and save: their sensor is removed. **Sign out** removes every sensor and deletes the saved Nintendo tokens.
+
+## Options
+
+| Option | Description |
+| --- | --- |
+| Update interval | Seconds between friend list checks, 60 to 600. Default 60. |
+| Log level | `debug`, `info`, `warning` or `error`. |
+| Custom token server | Advanced and unsupported: an nxapi-znca-api compatible server of your own, used instead of the public one. |
+| nxapi-auth client ID | Advanced: replaces the client ID built into the app. Leave empty. |
+
+## Without the Home Assistant app store (Container or Core)
+
+Build and run the same image with Docker; see `docker-compose.example.yml` in the repository. Set `MQTT_HOST` (and `MQTT_PORT`, `MQTT_USERNAME`, `MQTT_PASSWORD` if needed). Open the web UI on port 8099.
+
+The web UI has no login of its own. Don't expose port 8099 outside your network, and set `UI_ALLOWED_CLIENTS` to the addresses allowed to use it.
+
+## Troubleshooting
+
+- **"Nintendo signed the secondary account out"**: the saved sign-in expired or was revoked. Sign in again.
+- **"nxapi doesn't support the current Nintendo Switch Online app yet"**: Nintendo released a new app version. Update this app when a new version is out.
+- **A player is always `Offline`**: check that they are friends with the secondary account and show their online status to it (setup step 3).
+- **The game shows up to a minute late**: that's the update interval.

@@ -30,13 +30,13 @@ Every sensor also has `presence_state` (Nintendo's own value: `ONLINE`, `PLAYING
 1. **Create the secondary account** at [accounts.nintendo.com](https://accounts.nintendo.com). On a Switch, add a new user and link it to that account.
 2. **Add each player as a friend** of the secondary account, from that Switch user or from the Nintendo Switch app, and accept the requests.
 3. On each player's Switch, check **System Settings → Users → [player] → Display Online Status To**. **Friends** works. With **Best Friends**, mark the secondary account as a best friend.
-4. Start this app and open it from the sidebar (**Nintendo**).
+4. Start this app and click the **Open Web UI** button.
 5. Read the notice and accept it.
-6. Select **Open Nintendo sign-in** and sign in with the **secondary** account. On the **Linking an External Account** page, right-click (on a phone, long-press) **Select this person**, copy the link, paste it into the app and select **Sign in**.
-7. Tick the players to track and select **Save**. Their sensors appear within a minute.
+6. Select **Open Nintendo sign-in** and sign in with the **secondary** account. On the **Linking an External Account** page, right-click (on a phone, long-press) **Select this person**, copy the link, paste it into the app, and select **Sign in**.
+7. Select the players to track and press **Save**. Their sensors appear within a minute.
 8. In Gaming Status, check **Nintendo** under **Platforms to Track** and pick each player's sensor.
 
-To stop tracking a player, untick them and save: their sensor is removed. **Sign out** removes every sensor and deletes the saved Nintendo tokens.
+To stop tracking a player, unselect them and save. Their sensor will be automatically removed. **Sign out** removes every sensor and deletes the saved Nintendo tokens.
 
 ## Options
 
@@ -55,8 +55,8 @@ The web UI has no login of its own. Don't expose port 8099 outside your network,
 
 ## Troubleshooting
 
-- **"Nintendo signed the secondary account out"**: the saved sign-in expired or was revoked. Sign in again.
-- **"This Nintendo Account isn't linked to a Nintendo Switch user"**: the account you signed in with has never been linked to a user on a Switch. Do setup step 1 on a Switch, then sign in again. Check that you signed in with the secondary account you linked, not another one.
+- **"Nintendo signed the secondary account out"**: The saved sign-in expired or was revoked. Sign in again.
+- **"This Nintendo Account isn't linked to a Nintendo Switch user"**: The account you signed in with has never been linked to a user on a Switch. Do setup step 1 on a Switch, then sign in again. Check that you signed in with the secondary account you linked, not another one.
 - **"nxapi doesn't support the current Nintendo Switch Online app yet"**: Nintendo released a new app version. Update this app when a new version is out.
-- **A player is always `Offline`**: check that they are friends with the secondary account and show their online status to it (setup step 3).
-- **The game shows up to a minute late**: that's the update interval.
+- **A player is always `Offline`**: Check that they are friends with the secondary account and show their online status to it (setup step 3).
+- **The game shows up to a minute late**: That's the update interval.

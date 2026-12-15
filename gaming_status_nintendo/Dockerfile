@@ -21,7 +21,10 @@ ARG NXAPI_AUTH_CLIENT_ID=tJOd0TY15_uS4hcJumgYdw
 # The npm release lags behind Nintendo's changes, so nxapi is built from git.
 # .git is removed afterwards: nxapi runs `git` at startup when it finds one,
 # and the final image has no git.
-FROM node:22-bookworm AS nxapi
+# Base images are pinned by digest (the tag is for reading): a re-pushed tag
+# can't change what's built. Bump the digests to pick up Node and Debian
+# security fixes; Dependabot opens a pull request when they change.
+FROM node:22-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31 AS nxapi
 ARG NXAPI_REF
 WORKDIR /opt/nxapi
 RUN test -n "$NXAPI_REF" \
@@ -35,7 +38,7 @@ RUN test -n "$NXAPI_REF" \
     && rm -rf .git src
 
 # --- the bridge ---------------------------------------------------------------
-FROM node:22-bookworm-slim
+FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
 ARG NXAPI_AUTH_CLIENT_ID
 ENV NODE_ENV=production \
     GSN_NXAPI_AUTH_CLIENT_ID=${NXAPI_AUTH_CLIENT_ID} \

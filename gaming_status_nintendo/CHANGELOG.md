@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6
+
+- Security: the app's image is now built from exact, checked versions of everything it includes, so a tampered download can't slip into it. No changes to how the app works.
+
 ## 0.1.4
 
 - Added icon. No other changes.

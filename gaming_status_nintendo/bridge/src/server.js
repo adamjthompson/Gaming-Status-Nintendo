@@ -4,11 +4,40 @@
 
 import fs from 'node:fs/promises';
 import http from 'node:http';
+import net from 'node:net';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const MAX_BODY_BYTES = 64 * 1024;
+
+/**
+ * Whether a request's Host header names this machine. A web page on some
+ * other site can point its own domain at a local address (DNS rebinding) and
+ * then talk to this UI from the visitor's browser; the browser still sends
+ * that domain as the Host, so refusing unknown names blocks it. Allowed:
+ * IP addresses, localhost, this machine's own name, and any name listed in
+ * UI_ALLOWED_HOSTS.
+ */
+export function hostAllowed(hostHeader, extraHosts = []) {
+    if (!hostHeader) return false;
+    let host = String(hostHeader).trim().toLowerCase();
+    if (host.startsWith('[')) {
+        const end = host.indexOf(']');
+        if (end < 0) return false;
+        host = host.slice(1, end);
+    } else {
+        host = host.replace(/:\d+$/, '');
+    }
+    host = host.replace(/\.$/, '');
+    if (!host) return false;
+    if (net.isIP(host)) return true;
+    if (host === 'localhost' || host.endsWith('.localhost')) return true;
+    const own = os.hostname().toLowerCase();
+    if (host === own || host === `${own}.local`) return true;
+    return extraHosts.includes(host);
+}
 
 function sendJson(res, status, body) {
     if (res.headersSent) {
@@ -49,12 +78,19 @@ async function readJsonBody(req) {
  * @param {object} app  status() -> object; handle(action, body) -> object|undefined
  * @param {typeof Error} UserError  errors whose message is shown to the user
  */
-export function startServer({port, allowedClients, log, app, UserError}) {
+export function startServer({port, allowedClients, allowedHosts, log, app, UserError}) {
     const server = http.createServer(async (req, res) => {
         const remote = String(req.socket.remoteAddress || '').replace(/^::ffff:/, '');
         if (allowedClients.length && !allowedClients.includes(remote)) {
             res.writeHead(403);
             res.end();
+            return;
+        }
+        // null under Home Assistant: only the ingress proxy can connect
+        // (allowedClients), so a browser can never reach this directly.
+        if (allowedHosts && !hostAllowed(req.headers.host, allowedHosts)) {
+            res.writeHead(403, {'Content-Type': 'text/plain; charset=utf-8'});
+            res.end('This address is not allowed. Add its name to UI_ALLOWED_HOSTS.\n');
             return;
         }
 

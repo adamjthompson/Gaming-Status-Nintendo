@@ -26,6 +26,9 @@ export class Publisher {
         this.available = false;
         // nsaId -> {friend, published discovery?}
         this.friends = new Map();
+        // nsaId -> the state and attributes last published, so a poll that
+        // finds nothing changed sends nothing.
+        this.lastPresence = new Map();
         this.client = mqtt.connect(url, {
             username,
             password,
@@ -84,6 +87,7 @@ export class Publisher {
 
     remove(nsaId) {
         this.friends.delete(nsaId);
+        this.lastPresence.delete(nsaId);
         // An empty retained config deletes the entity in Home Assistant.
         this.publish(configTopic(nsaId), '');
         this.publish(stateTopic(nsaId), '');
@@ -94,7 +98,7 @@ export class Publisher {
         this.publish(STATUS_TOPIC, this.available ? 'online' : 'offline');
         for (const friend of this.friends.values()) {
             this.publishDiscovery(friend);
-            this.publishPresence(friend);
+            this.publishPresence(friend, true);
         }
     }
 
@@ -122,9 +126,14 @@ export class Publisher {
         }));
     }
 
-    publishPresence(friend) {
+    /** Sends a friend's state and attributes if they changed (or `force`). */
+    publishPresence(friend, force = false) {
         const {state, attributes} = mapPresence(friend);
-        this.publish(attributesTopic(friend.nsaId), JSON.stringify(attributes));
+        const body = JSON.stringify(attributes);
+        const last = this.lastPresence.get(friend.nsaId);
+        if (!force && last && last.state === state && last.body === body) return;
+        this.lastPresence.set(friend.nsaId, {state, body});
+        this.publish(attributesTopic(friend.nsaId), body);
         this.publish(stateTopic(friend.nsaId), state);
     }
 

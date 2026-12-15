@@ -49,9 +49,15 @@ To stop tracking a player, unselect them and save. Their sensor will be automati
 
 ## Without the Home Assistant app store (Container or Core)
 
-Build and run the same image with Docker; see `docker-compose.example.yml` in the repository. Set `MQTT_HOST` (and `MQTT_PORT`, `MQTT_USERNAME`, `MQTT_PASSWORD` if needed). Open the web UI on port 8099.
+Build and run the same image with Docker; see `docker-compose.example.yml` in the repository. Set `MQTT_HOST` (and `MQTT_PORT`, `MQTT_USERNAME`, `MQTT_PASSWORD` if needed). Open the web UI at `http://localhost:8099` on the computer running it.
 
-The web UI has no login of its own. Don't expose port 8099 outside your network, and set `UI_ALLOWED_CLIENTS` to the addresses allowed to use it.
+The web UI has no login of its own, so the example only makes it reachable from that computer. To open it from another device on your network:
+
+1. Change the port line to `"8099:8099"`.
+2. Set `UI_ALLOWED_CLIENTS` to the addresses allowed to use it.
+3. If you'll open it by name (for example `http://nas.local:8099`) rather than by IP address, add that name to `UI_ALLOWED_HOSTS`. Requests for any other name are refused, which stops a website from reaching the UI through your browser.
+
+Never expose port 8099 outside your network.
 
 ## Troubleshooting
 

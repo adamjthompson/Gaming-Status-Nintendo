@@ -1,0 +1,12 @@
+# Pull requests when a pinned action or base image has a newer version, so
+# the SHA/digest pins don't quietly fall behind on security fixes.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /gaming_status_nintendo
+    schedule:
+      interval: weekly

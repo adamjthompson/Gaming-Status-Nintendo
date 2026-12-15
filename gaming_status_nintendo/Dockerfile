@@ -47,8 +47,12 @@ ENV NODE_ENV=production \
 COPY --from=nxapi /opt/nxapi /opt/nxapi
 
 WORKDIR /opt/bridge
-COPY bridge/package.json ./
-RUN npm install --omit=dev --no-audit --no-fund
+# Installed exactly as locked, with each package checked against its hash.
+# Regenerate package-lock.json in this same layout (the bridge next to the
+# built /opt/nxapi) whenever package.json or NXAPI_REF changes; npm ci fails
+# if they no longer match.
+COPY bridge/package.json bridge/package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
 COPY bridge/src ./src
 COPY bridge/public ./public
 

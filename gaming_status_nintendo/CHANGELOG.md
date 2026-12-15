@@ -3,7 +3,7 @@
 ## 0.1.7
 
 - Friends' sensors are only updated when something changed, instead of on every poll.
-- Docker example: the web UI only answers on the computer running it unless you open it up, and refuses requests for host names it doesn't recognise (set `UI_ALLOWED_HOSTS` to add one). The Home Assistant app is unchanged.
+- Docker example: the web UI only answers on the computer running it unless you open it up, and refuses requests for host names it doesn't recognize (set `UI_ALLOWED_HOSTS` to add one). The Home Assistant app is unchanged.
 
 ## 0.1.6
 

@@ -48,9 +48,9 @@ COPY --from=nxapi /opt/nxapi /opt/nxapi
 
 WORKDIR /opt/bridge
 # Installed exactly as locked, with each package checked against its hash.
-# Regenerate package-lock.json in this same layout (the bridge next to the
-# built /opt/nxapi) whenever package.json or NXAPI_REF changes; npm ci fails
-# if they no longer match.
+# Run scripts/update-lockfile.sh whenever package.json or NXAPI_REF changes
+# (it regenerates package-lock.json in this same layout); npm ci fails if
+# they no longer match.
 COPY bridge/package.json bridge/package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund
 COPY bridge/src ./src

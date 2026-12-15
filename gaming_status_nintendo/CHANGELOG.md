@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.7
+
+- Friends' sensors are only updated when something changed, instead of on every poll.
+- Docker example: the web UI only answers on the computer running it unless you open it up, and refuses requests for host names it doesn't recognise (set `UI_ALLOWED_HOSTS` to add one). The Home Assistant app is unchanged.
+
 ## 0.1.6
 
 - Security: the app's image is now built from exact, checked versions of everything it includes, so a tampered download can't slip into it. No changes to how the app works.

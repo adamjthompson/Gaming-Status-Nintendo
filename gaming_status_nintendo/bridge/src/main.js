@@ -176,7 +176,7 @@ const app = {
     },
 };
 
-startServer({port: config.port, allowedClients: config.allowedClients, log, app, UserError});
+startServer({port: config.port, allowedClients: config.allowedClients, allowedHosts: config.allowedHosts, log, app, UserError});
 log.info(`Gaming Status Nintendo ${PKG.version} started (${config.mode})`);
 if (!config.clientId) {
     log.warning('No nxapi-auth client ID is configured, so signing in to Nintendo Switch Online won\'t work.');

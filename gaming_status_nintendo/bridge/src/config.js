@@ -56,6 +56,7 @@ export async function loadConfig() {
             port: 8099,
             // Only Home Assistant's ingress proxy may reach the web UI.
             allowedClients: ['172.30.32.2'],
+            allowedHosts: null,
         };
     }
 
@@ -77,5 +78,8 @@ export async function loadConfig() {
         port: Number.parseInt(env.PORT || '8099', 10),
         // Comma-separated addresses allowed to use the web UI; empty = any.
         allowedClients: (env.UI_ALLOWED_CLIENTS || '').split(',').map(s => s.trim()).filter(Boolean),
+        // Extra host names the web UI may be opened by, besides IP addresses,
+        // localhost and this machine's own name.
+        allowedHosts: (env.UI_ALLOWED_HOSTS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
     };
 }

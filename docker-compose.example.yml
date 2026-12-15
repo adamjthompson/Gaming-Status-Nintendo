@@ -8,8 +8,12 @@ services:
       context: ./gaming_status_nintendo
     restart: unless-stopped
     ports:
-      # The web UI has no login: keep it on your own network.
-      - "8099:8099"
+      # The web UI has no login, so by default it only answers on this
+      # computer: open http://localhost:8099 here. To use it from another
+      # device, change this to "8099:8099", set UI_ALLOWED_CLIENTS below to
+      # that device's address, and add the name you'll type in its browser
+      # to UI_ALLOWED_HOSTS if it isn't an IP address.
+      - "127.0.0.1:8099:8099"
     volumes:
       - ./data:/data
     environment:
@@ -20,3 +24,6 @@ services:
       UPDATE_INTERVAL: "60"
       # Comma-separated addresses allowed to open the web UI; empty = any.
       UI_ALLOWED_CLIENTS: ""
+      # Comma-separated host names the web UI may be opened by, such as
+      # nas.local. IP addresses and localhost always work.
+      UI_ALLOWED_HOSTS: ""

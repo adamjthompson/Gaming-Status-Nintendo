@@ -59,6 +59,8 @@ The web UI has no login of its own, so the example only makes it reachable from 
 
 Never expose port 8099 outside your network.
 
+To report a security problem, see [SECURITY.md](https://github.com/adamjthompson/Gaming-Status-Nintendo/blob/main/SECURITY.md). Please don't open a public issue for it.
+
 ## Troubleshooting
 
 - **"Nintendo signed the secondary account out"**: The saved sign-in expired or was revoked. Sign in again.

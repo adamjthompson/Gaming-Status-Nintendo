@@ -18,6 +18,10 @@ Home Assistant Container or Core users can run it with Docker: see [docker-compo
 - **nxapi version:** `NXAPI_REF` in `gaming_status_nintendo/Dockerfile` pins the nxapi commit. Nintendo's changes break nxapi from time to time, and nxapi usually fixes it on its main branch before a release. Bump the commit and the app version together.
 - **nxapi-auth client ID:** the public token service only accepts registered clients. This app is registered as a public client at [nxapi-auth.fancy.org.uk](https://nxapi-auth.fancy.org.uk/oauth/clients), and its client ID is in `NXAPI_AUTH_CLIENT_ID` in the `Dockerfile`. Keep build settings in the `Dockerfile`: the Supervisor has deprecated `build.yaml`. A public client ID is not a secret: every install shares it, and each user still signs in with their own Nintendo Account. Use a separate client ID for development, set through the app's `nxapi_auth_client_id` option or the `NXAPI_AUTH_CLIENT_ID` environment variable, and don't commit it. The service's [terms for client developers](https://github.com/samuelthomas2774/nxapi-znca-api/blob/docs/docs/public-api-terms.md) apply; the app's notice, User-Agent, token caching and free-of-charge use are there to meet them.
 
+## Security
+
+To report a security problem, see [SECURITY.md](SECURITY.md). Please don't open a public issue for it.
+
 ## License
 
 AGPL-3.0-or-later, as nxapi is. Gaming Status itself is separate and MIT-licensed; it only reads the MQTT sensors this app publishes.

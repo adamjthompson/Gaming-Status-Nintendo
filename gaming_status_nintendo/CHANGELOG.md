@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.8
+
+Security updates. No changes to how the app works.
+
+- **The debug log no longer includes your sign-in tokens.** With **Log level** set to `debug`, the log also showed nxapi's own details, including the secondary account's session token, which signs in as that account. A debug log is now safe to share when asking for help. If you've shared one before, sign out in the app's web UI and sign in again, which replaces the token.
+- **Up-to-date HTTP library.** nxapi's requests to Nintendo and the token services now use undici 6.29.2, which fixes published security problems in the version nxapi includes, such as a server's compressed response using up memory.
+- **Docker:** the log warns at startup when the web UI has no protection (no `UI_ALLOWED_CLIENTS`). The Home Assistant app is unchanged.
+
 ## 0.1.7
 
 - Friends' sensors are only updated when something changed, instead of on every poll.

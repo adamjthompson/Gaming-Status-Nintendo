@@ -43,7 +43,7 @@ To stop tracking a player, unselect them and save. Their sensor will be automati
 | Option | Description |
 | --- | --- |
 | Update interval | Seconds between friend list checks, 60 to 600. Default 60. |
-| Log level | `debug`, `info`, `warning` or `error`. |
+| Log level | `debug`, `info`, `warning` or `error`. Even at `debug`, the log never includes your sign-in tokens, so it's safe to share when asking for help. |
 | Custom token server | Advanced and unsupported: an nxapi-znca-api compatible server of your own, used instead of the public one. |
 | nxapi-auth client ID | Advanced: replaces the client ID built into the app. Leave empty. |
 
@@ -56,6 +56,8 @@ The web UI has no login of its own, so the example only makes it reachable from 
 1. Change the port line to `"8099:8099"`.
 2. Set `UI_ALLOWED_CLIENTS` to the addresses allowed to use it.
 3. If you'll open it by name (for example `http://nas.local:8099`) rather than by IP address, add that name to `UI_ALLOWED_HOSTS`. Requests for any other name are refused, which stops a website from reaching the UI through your browser.
+
+Until `UI_ALLOWED_CLIENTS` is set, the app's log reminds you at startup that the web UI has no protection.
 
 Never expose port 8099 outside your network.
 

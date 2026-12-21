@@ -11,6 +11,14 @@
 # 47c9d35 = "Coral 3.5.0", 2026-09-09.
 ARG NXAPI_REF=47c9d35d9d51d33e62dd6d3733b616e0ad31b02b
 
+# undici, the HTTP client nxapi uses for every request, at a release with
+# the security fixes nxapi's own lockfile (undici 6.21.2) doesn't have yet.
+# npm update takes the newest release within nxapi's own range (^6.15.0),
+# so nxapi's package.json, which the bridge's lockfile records, is
+# unchanged. The build stops if that isn't exactly this version: when a newer
+# 6.x comes out, check it and bump this. Drop this once nxapi updates it.
+ARG UNDICI_VERSION=6.29.2
+
 # The public client ID registered for this app at
 # https://nxapi-auth.fancy.org.uk. Required by the public token service.
 # Every install shares it. Test with a separate development ID through the
@@ -26,6 +34,7 @@ ARG NXAPI_AUTH_CLIENT_ID=tJOd0TY15_uS4hcJumgYdw
 # security fixes; Dependabot opens a pull request when they change.
 FROM node:26-bookworm@sha256:b355f0cc26c413eda7a4e04be3d14a992b5aa37ee2a5d772f626f01f77c47255 AS nxapi
 ARG NXAPI_REF
+ARG UNDICI_VERSION
 WORKDIR /opt/nxapi
 RUN test -n "$NXAPI_REF" \
     && git init -q . \
@@ -33,6 +42,9 @@ RUN test -n "$NXAPI_REF" \
     && git fetch -q --depth 1 origin "$NXAPI_REF" \
     && git checkout -q FETCH_HEAD \
     && npm ci --no-audit --no-fund \
+    && test -n "$UNDICI_VERSION" \
+    && npm update --no-audit --no-fund undici \
+    && test "$(node -p 'require("undici/package.json").version')" = "$UNDICI_VERSION" \
     && npx tsc \
     && npm prune --omit=dev --no-audit --no-fund \
     && rm -rf .git src

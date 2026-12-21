@@ -22,7 +22,9 @@ process.env.XDG_DATA_HOME = path.join(config.dataDir, 'nxapi', 'data');
 process.env.XDG_CACHE_HOME = path.join(config.dataDir, 'nxapi', 'cache');
 process.env.XDG_CONFIG_HOME = path.join(config.dataDir, 'nxapi', 'config');
 if (config.zncaApiUrl) process.env.ZNCA_API_URL = config.zncaApiUrl;
-if (config.logLevel === 'debug') process.env.DEBUG = 'nxapi:*';
+// nxapi's own debug output isn't turned on, even at the debug log level: it
+// prints the account's session token and Nintendo Switch Online tokens, and
+// a log is easy to share without noticing them.
 
 const { NintendoClient, SignInRequiredError, UserError, configureNxapi } = await import('./nintendo.js');
 const { Publisher } = await import('./mqtt.js');
@@ -178,6 +180,11 @@ const app = {
 
 startServer({port: config.port, allowedClients: config.allowedClients, allowedHosts: config.allowedHosts, log, app, UserError});
 log.info(`Gaming Status Nintendo ${PKG.version} started (${config.mode})`);
+if (config.mode === 'standalone' && !config.allowedClients.length) {
+    log.warning(`The web UI on port ${config.port} has no protection: anyone who can reach that port ` +
+        'can sign the app in or out and choose which friends are tracked. Keep the port open only on ' +
+        'this computer, as docker-compose.example.yml does, or set UI_ALLOWED_CLIENTS.');
+}
 if (!config.clientId) {
     log.warning('No nxapi-auth client ID is configured, so signing in to Nintendo Switch Online won\'t work.');
 }

@@ -8,11 +8,13 @@ Nintendo only shows a player's online status to their friends, not to the player
 
 | Nintendo shows the player as | Sensor state | Main attributes |
 | --- | --- | --- |
-| Playing a game | The game's title | `image_url` (game icon), `platform` (`Nintendo Switch` or `Nintendo Switch 2`, when Nintendo reports it), `total_play_time` (minutes) |
+| Playing a game | The game's title | `image_url` (game icon), `total_play_time` (minutes) |
 | Console on, no game open | `Online` | |
 | Offline | `Offline` | |
 
-Every sensor also has `presence_state` (Nintendo's own value: `ONLINE`, `PLAYING`, `INACTIVE` or `OFFLINE`), `nickname`, `avatar_url` and `nsa_id`. Sensors are **unavailable** while the app is stopped, signed out, or can't reach Nintendo.
+Every sensor also has `presence_state` (Nintendo's own value: `ONLINE`, `PLAYING`, `INACTIVE`, or `OFFLINE`), `platform` (`Nintendo Switch` or `Nintendo Switch 2`, when Nintendo reports it), `nickname`, `avatar_url`, `nsa_id`, `updated_at`, and `logout_at`. While a game is open, it also has `game_name`, `shop_url`, `first_played_at`, and `sys_description`.
+
+Sensors are **unavailable** while the app is stopped or signed out, and after three failed updates in a row, such as when the app can't reach Nintendo.
 
 ## Before you start: privacy and risk
 
@@ -30,26 +32,44 @@ Every sensor also has `presence_state` (Nintendo's own value: `ONLINE`, `PLAYING
 1. **Create the secondary account** at [accounts.nintendo.com](https://accounts.nintendo.com). On a Switch, add a new user and link it to that account.
 2. **Add each player as a friend** of the secondary account, from that Switch user or from the Nintendo Switch app, and accept the requests.
 3. On each player's Switch, check **System Settings → Users → [player] → Display Online Status To**. **Friends** works. With **Best Friends**, mark the secondary account as a best friend.
-4. Start this app and click the **Open Web UI** button.
-5. Read the notice and accept it.
+4. Start this app and select **Open Web UI**.
+5. Read the notice, select the checkbox, and select **Continue**.
 6. Select **Open Nintendo sign-in** and sign in with the **secondary** account. On the **Linking an External Account** page, right-click (on a phone, long-press) **Select this person**, copy the link, paste it into the app, and select **Sign in**.
-7. Select the players to track and press **Save**. Their sensors appear within a minute.
-8. In Gaming Status, check **Nintendo** under **Platforms to Track** and pick each player's sensor.
+7. Select the players to track and select **Save**. Their sensors appear within a minute.
+8. In Gaming Status, select **Nintendo** under **Platforms to Track** and pick each player's sensor.
 
-To stop tracking a player, unselect them and save. Their sensor will be automatically removed. **Sign out** removes every sensor and deletes the saved Nintendo tokens.
+To stop tracking a player, deselect them and save. Their sensor will be automatically removed. **Sign out** removes every sensor and deletes the saved Nintendo tokens.
 
 ## Options
 
 | Option | Description |
 | --- | --- |
 | Update interval | Seconds between friend list checks, 60 to 600. Default 60. |
-| Log level | `debug`, `info`, `warning` or `error`. Even at `debug`, the log never includes your sign-in tokens, so it's safe to share when asking for help. |
+| Log level | `debug`, `info`, `warning`, or `error`. Even at `debug`, the log never includes your sign-in tokens, so it's safe to share when asking for help. |
 | Custom token server | Advanced and unsupported: an nxapi-znca-api compatible server of your own, used instead of the public one. |
 | nxapi-auth client ID | Advanced: replaces the client ID built into the app. Leave empty. |
 
 ## Without the Home Assistant app store (Container or Core)
 
-Build and run the same image with Docker; see `docker-compose.example.yml` in the repository. Set `MQTT_HOST` (and `MQTT_PORT`, `MQTT_USERNAME`, `MQTT_PASSWORD` if needed). Open the web UI at `http://localhost:8099` on the computer running it.
+Build and run the same image with Docker; see `docker-compose.example.yml` in the repository. Set `MQTT_HOST` (and `MQTT_PORT`, `MQTT_USERNAME`, and `MQTT_PASSWORD` if needed). Open the web UI at `http://localhost:8099` on the computer running it.
+
+The app reads these environment variables. Where a variable matches an app option, the last column names it.
+
+| Variable | Default | Description | App option |
+| --- | --- | --- | --- |
+| `MQTT_HOST` | None | Your MQTT broker's address. Required unless `MQTT_URL` is set. | |
+| `MQTT_PORT` | `1883` | The broker's port. | |
+| `MQTT_URL` | None | The broker as a URL, such as `mqtts://broker.example.com:8883`. Overrides `MQTT_HOST` and `MQTT_PORT`. Use an `mqtts://` URL to connect with TLS. | |
+| `MQTT_USERNAME` | None | The broker's username. | |
+| `MQTT_PASSWORD` | None | The broker's password. | |
+| `UPDATE_INTERVAL` | `60` | Seconds between friend list checks. A value below 60 is treated as 60, and one above 600 as 600. | Update interval |
+| `LOG_LEVEL` | `info` | `debug`, `info`, `warning`, or `error`. | Log level |
+| `ZNCA_API_URL` | None | Advanced and unsupported: your own nxapi-znca-api compatible server. | Custom token server |
+| `NXAPI_AUTH_CLIENT_ID` | The one built into the image | Advanced: replaces the built-in client ID. Leave empty. | nxapi-auth client ID |
+| `UI_ALLOWED_CLIENTS` | None | Comma-separated addresses allowed to use the web UI. Empty allows any. | |
+| `UI_ALLOWED_HOSTS` | None | Comma-separated host names the web UI may be opened by. IP addresses and `localhost` always work. | |
+| `PORT` | `8099` | The port the web UI listens on inside the container. If you change it, change the port line to match. | |
+| `GSN_DATA_DIR` | `/data` | Where the app keeps its settings and Nintendo sign-in inside the container. Keep it on a volume. | |
 
 The web UI has no login of its own, so the example only makes it reachable from that computer. To open it from another device on your network:
 

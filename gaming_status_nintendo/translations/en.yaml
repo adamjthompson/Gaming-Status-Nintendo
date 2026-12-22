@@ -6,7 +6,9 @@ configuration:
       to 600. One check covers every tracked player.
   log_level:
     name: Log level
-    description: How much the app writes to its log. "debug" also logs nxapi's own messages.
+    description: >-
+      How much the app writes to its log. Even at "debug", sign-in tokens are
+      never logged.
   znca_api_url:
     name: Custom token server (advanced)
     description: >-

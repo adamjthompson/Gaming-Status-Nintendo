@@ -17,6 +17,8 @@ services:
     volumes:
       - ./data:/data
     environment:
+      # Every variable the app reads, such as MQTT_URL for TLS, is listed in
+      # gaming_status_nintendo/DOCS.md.
       MQTT_HOST: homeassistant.local
       MQTT_PORT: "1883"
       MQTT_USERNAME: ""

@@ -17,6 +17,10 @@ Security updates. No changes to how the app works.
 
 - Security: the app's image is now built from exact, checked versions of everything it includes, so a tampered download can't slip into it. No changes to how the app works.
 
+## 0.1.5
+
+- Clearer wording in the web UI's player list. No other changes.
+
 ## 0.1.4
 
 - Added icon. No other changes.

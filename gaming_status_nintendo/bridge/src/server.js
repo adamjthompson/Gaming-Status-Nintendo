@@ -80,6 +80,13 @@ async function readJsonBody(req) {
  */
 export function startServer({port, allowedClients, allowedHosts, log, app, UserError}) {
     const server = http.createServer(async (req, res) => {
+        // For Home Assistant's Watchdog and Docker's health check. It says
+        // nothing about the app, so it's answered for any address.
+        if (req.method === 'GET' && req.url === '/healthz') {
+            sendJson(res, 200, {ok: true});
+            return;
+        }
+
         const remote = String(req.socket.remoteAddress || '').replace(/^::ffff:/, '');
         if (allowedClients.length && !allowedClients.includes(remote)) {
             res.writeHead(403);
@@ -94,7 +101,14 @@ export function startServer({port, allowedClients, allowedHosts, log, app, UserE
             return;
         }
 
-        const url = new URL(req.url, 'http://localhost');
+        let url;
+        try {
+            url = new URL(req.url, 'http://localhost');
+        } catch {
+            // Such as "//", which isn't a valid address.
+            sendJson(res, 400, {error: 'Bad request'});
+            return;
+        }
         try {
             if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
                 const html = await fs.readFile(path.join(PUBLIC_DIR, 'index.html'));
@@ -102,7 +116,10 @@ export function startServer({port, allowedClients, allowedHosts, log, app, UserE
                     'Content-Type': 'text/html; charset=utf-8',
                     'Cache-Control': 'no-store',
                     'Content-Security-Policy': "default-src 'self'; img-src * data:; " +
-                        "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'",
+                        "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'" +
+                        // Home Assistant shows this page in a frame of its
+                        // own; without it, nothing should.
+                        (allowedHosts ? "; frame-ancestors 'self'" : ''),
                 });
                 res.end(html);
             } else if (req.method === 'GET' && url.pathname === '/api/status') {

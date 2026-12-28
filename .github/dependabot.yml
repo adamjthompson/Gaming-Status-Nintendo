@@ -1,5 +1,9 @@
 # Pull requests when a pinned action or base image has a newer version, so
 # the SHA/digest pins don't quietly fall behind on security fixes.
+#
+# npm isn't listed: package.json names nxapi by a folder that only exists
+# inside the image, which Dependabot can't resolve. Its security alerts read
+# package-lock.json, so those still cover the bridge's packages.
 version: 2
 updates:
   - package-ecosystem: github-actions

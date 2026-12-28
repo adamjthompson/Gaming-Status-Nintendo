@@ -1,0 +1,32 @@
+name: Test
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  # Also run by build.yml before it publishes an image.
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # Actions are pinned to commit SHAs (the comment is the version they
+      # were at): a moved tag can't change what runs.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The tests cover the parts that need no packages, so there's nothing
+      # to install: nxapi is only built inside the image.
+      - name: Run tests
+        working-directory: gaming_status_nintendo/bridge
+        run: |
+          node --version
+          npm test

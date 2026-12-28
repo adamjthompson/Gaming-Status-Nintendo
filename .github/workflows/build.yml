@@ -34,8 +34,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+    permissions:
+      contents: read
+
   build:
     name: Build ${{ matrix.arch }}
+    needs: test
     # Only publish from the main repo, not from forks.
     if: github.repository == 'adamjthompson/Gaming-Status-Nintendo'
     # Native runners for each architecture: building nxapi under QEMU

@@ -23,8 +23,8 @@ jobs:
         with:
           persist-credentials: false
 
-      # The tests cover the parts that need no packages, so there's nothing
-      # to install: nxapi is only built inside the image.
+      # The tests use stand-ins for the packages (test/stand-ins.js), so
+      # there's nothing to install: nxapi is only built inside the image.
       - name: Run tests
         working-directory: gaming_status_nintendo/bridge
         run: |

@@ -18,6 +18,8 @@ panel_icon: mdi:nintendo-switch
 panel_title: Nintendo
 services:
   - mqtt:need
+# Home Assistant restarts the app if this stops answering, once Watchdog is on.
+watchdog: http://[HOST]:[PORT:8099]/healthz
 options:
   update_interval: 60
   log_level: info

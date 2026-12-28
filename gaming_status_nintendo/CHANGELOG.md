@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+Reliability and security fixes. There's nothing to change in your settings.
+
+- **A malformed request can't stop the app.** A request with an invalid address made the app exit, and tracking stopped until it started again. It now gets an error answer. Only something that could already reach the web UI could cause it.
+- **Watchdog:** turn on **Watchdog** on the app's **Info** tab to have Home Assistant restart the app if it stops answering.
+- **Docker Compose:** other websites can no longer show the web UI inside their own pages. The example file adds a health check and removes system rights the app doesn't need. To get those, copy the new `cap_drop`, `cap_add`, `security_opt`, and `healthcheck` lines into your file.
+
 ## 0.1.8
 
 Security updates. No changes to how the app works.

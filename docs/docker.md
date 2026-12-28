@@ -35,3 +35,9 @@ The web UI has no login of its own, so the example only makes it reachable from 
 Until `UI_ALLOWED_CLIENTS` is set, the app's log reminds you at startup that the web UI has no protection.
 
 Never expose port 8099 outside your network.
+
+## Health and Permissions
+
+The example file checks every minute that the app answers, and `docker ps` shows the result as **healthy** or **unhealthy**. The check uses `/healthz`, which answers any address and says nothing about your account. If you change `PORT`, change it in the `healthcheck` line too.
+
+The example also removes the system rights the app doesn't need. If your file is from before these were added, copy the `cap_drop`, `cap_add`, `security_opt`, and `healthcheck` lines from the example.

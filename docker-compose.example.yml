@@ -7,6 +7,21 @@ services:
     build:
       context: ./gaming_status_nintendo
     restart: unless-stopped
+    # The app needs no special rights: only to write to ./data, whoever owns
+    # that folder.
+    cap_drop:
+      - ALL
+    cap_add:
+      - DAC_OVERRIDE
+    security_opt:
+      - no-new-privileges:true
+    # Shown as "healthy" by docker ps.
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8099/healthz').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     ports:
       # The web UI has no login, so by default it only answers on this
       # computer: open http://localhost:8099 here. To use it from another

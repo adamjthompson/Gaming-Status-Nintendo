@@ -1,0 +1,63 @@
+site_name: Gaming Status Nintendo
+site_description: Nintendo Switch tracking for the Gaming Status integration for Home Assistant
+site_url: https://adamjthompson.github.io/Gaming-Status-Nintendo/
+repo_url: https://github.com/adamjthompson/Gaming-Status-Nintendo
+repo_name: adamjthompson/Gaming-Status-Nintendo
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  logo: assets/logo.png
+  favicon: assets/logo.png
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+# Broken links and #anchors are warnings, which --strict (CI and deploy)
+# turns into build failures.
+validation:
+  links:
+    anchors: warn
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Home: index.md
+  - How It Works: how-it-works.md
+  - Privacy and Risk: privacy.md
+  - Setup: setup.md
+  - Options: options.md
+  - Docker: docker.md
+  - Troubleshooting: troubleshooting.md
+  - For Maintainers: maintainers.md
+  - Other Projects: https://adamjthompson.github.io/Gaming-Status/getting-started/how-it-fits-together/

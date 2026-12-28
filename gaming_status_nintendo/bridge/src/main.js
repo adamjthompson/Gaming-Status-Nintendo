@@ -101,6 +101,7 @@ async function poll() {
             if (failures >= FAILURES_BEFORE_UNAVAILABLE) publisher.setAvailable(false);
         }
     } finally {
+        publisher.setSignInNeeded(store.get('sign_in_needed') ?? null);
         polling = false;
         // Back off after errors, so a Nintendo or token-service outage isn't
         // hit every minute.
@@ -170,6 +171,7 @@ const app = {
                 await store.set({tracked: []});
                 await publishTracked();
                 publisher.setAvailable(false);
+                publisher.setSignInNeeded(null);
                 log.info('Signed out');
                 return undefined;
             default:

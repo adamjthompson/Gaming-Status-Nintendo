@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-Reliability and security fixes. There's nothing to change in your settings.
+A sign-in alert, and reliability and security fixes. There's nothing to change in your settings.
+
+- **Sign-in alert:** a new **Nintendo sign-in** sensor turns on when Nintendo signs the secondary account out, so you can tell why tracking stopped. With the matching Gaming Status update, Home Assistant also shows an alert under **Settings → Repairs**. Signing out yourself doesn't turn it on.
 
 - **A malformed request can't stop the app.** A request with an invalid address made the app exit, and tracking stopped until it started again. It now gets an error answer. Only something that could already reach the web UI could cause it.
 - **Watchdog:** turn on **Watchdog** on the app's **Info** tab to have Home Assistant restart the app if it stops answering.

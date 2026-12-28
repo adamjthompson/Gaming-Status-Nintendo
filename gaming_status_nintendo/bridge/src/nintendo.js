@@ -91,6 +91,7 @@ export class NintendoClient {
             throw err;
         }
 
+        const neededBefore = this.store.get('sign_in_needed');
         await this.store.set({
             session_token: token.session_token,
             login_pending: undefined,
@@ -100,12 +101,24 @@ export class NintendoClient {
         this.coral = null;
         // Signs in to the Nintendo Switch Online app API straight away, so a
         // problem shows up here rather than on the first update.
-        await this.getCoral();
+        try {
+            await this.getCoral();
+        } catch (err) {
+            // They're looking at the error already, so it isn't a new alert.
+            if (err instanceof SignInRequiredError) await this.store.set({sign_in_needed: neededBefore});
+            throw err;
+        }
+        await this.store.set({sign_in_needed: undefined});
     }
 
-    async signOut() {
+    /**
+     * @param {string} [needed]  why, when it was Nintendo's doing: it's kept
+     *   until someone signs in or signs out, for the alert in Home Assistant.
+     */
+    async signOut(needed) {
         this.coral = null;
         await this.store.set({
+            sign_in_needed: needed,
             session_token: undefined,
             coral_auth: undefined,
             account: undefined,
@@ -164,13 +177,13 @@ export class NintendoClient {
             if (err instanceof NintendoAccountAuthErrorResponse && err.data?.error === 'invalid_grant') {
                 // The session token expired or was revoked: it is deleted, as
                 // the token service's terms require.
-                await this.signOut();
+                await this.signOut('expired');
                 throw new SignInRequiredError('Nintendo signed the secondary account out. Sign in again.');
             }
             if (err instanceof CoralErrorResponse && err.status === CoralStatus.NSA_NOT_LINKED) {
                 // Signing in again can't work until the account is linked, so
                 // the session token is dropped rather than retried every update.
-                await this.signOut();
+                await this.signOut('not_linked');
                 throw new SignInRequiredError('This Nintendo Account isn\'t linked to a Nintendo Switch ' +
                     'user. On a Switch, add a user and link it to this account (you can remove the user ' +
                     'afterwards), then sign in again.');

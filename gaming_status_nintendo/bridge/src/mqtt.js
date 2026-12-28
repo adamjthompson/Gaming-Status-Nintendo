@@ -14,22 +14,30 @@ const STATUS_TOPIC = `${BASE}/status`;
 const DISCOVERY_PREFIX = 'homeassistant';
 const HA_STATUS_TOPIC = `${DISCOVERY_PREFIX}/status`;
 
+// Whether the secondary account has to sign in again: {"problem": true,
+// "reason": "expired"}. The Gaming Status integration reads it too. It has no
+// availability topic, since the others are unavailable exactly when it matters.
+const SIGN_IN_TOPIC = `${BASE}/sign_in`;
+const SIGN_IN_CONFIG_TOPIC = `${DISCOVERY_PREFIX}/binary_sensor/${BASE}/sign_in/config`;
+
 const configTopic = nsaId => `${DISCOVERY_PREFIX}/sensor/${BASE}/${nsaId}/config`;
 const stateTopic = nsaId => `${BASE}/${nsaId}/state`;
 const attributesTopic = nsaId => `${BASE}/${nsaId}/attributes`;
 
 export class Publisher {
-    constructor({url, username, password}, log, {version, supportUrl}) {
+    constructor({url, username, password}, log, {version, supportUrl, connect = mqtt.connect}) {
         this.log = log;
         this.version = version;
         this.supportUrl = supportUrl;
         this.available = false;
+        // Why the account has to sign in again, or null.
+        this.signInNeeded = null;
         // nsaId -> {friend, published discovery?}
         this.friends = new Map();
         // nsaId -> the state and attributes last published, so a poll that
         // finds nothing changed sends nothing.
         this.lastPresence = new Map();
-        this.client = mqtt.connect(url, {
+        this.client = connect(url, {
             username,
             password,
             clientId: `${BASE}_${randomBytes(4).toString('hex')}`,
@@ -59,6 +67,18 @@ export class Publisher {
         if (available === this.available) return;
         this.available = available;
         this.publish(STATUS_TOPIC, available ? 'online' : 'offline');
+    }
+
+    /** Says why the account has to sign in again, or that it doesn't (null). */
+    setSignInNeeded(reason) {
+        if (reason === this.signInNeeded) return;
+        this.signInNeeded = reason;
+        this.publishSignIn();
+    }
+
+    publishSignIn() {
+        this.publish(SIGN_IN_TOPIC, JSON.stringify({
+            problem: Boolean(this.signInNeeded), reason: this.signInNeeded}));
     }
 
     /** Publishes the tracked friends and removes sensors no longer tracked. */
@@ -96,6 +116,25 @@ export class Publisher {
 
     republish() {
         this.publish(STATUS_TOPIC, this.available ? 'online' : 'offline');
+        this.publish(SIGN_IN_CONFIG_TOPIC, JSON.stringify({
+            name: 'Nintendo sign-in',
+            unique_id: `${BASE}_sign_in`,
+            default_entity_id: `binary_sensor.${BASE}_sign_in`,
+            device_class: 'problem',
+            entity_category: 'diagnostic',
+            state_topic: SIGN_IN_TOPIC,
+            value_template: "{{ 'ON' if value_json.problem else 'OFF' }}",
+            json_attributes_topic: SIGN_IN_TOPIC,
+            json_attributes_template: "{{ {'reason': value_json.reason} | tojson }}",
+            device: {
+                identifiers: [BASE],
+                name: 'Gaming Status Nintendo',
+                manufacturer: 'Gaming Status Nintendo',
+                entry_type: 'service',
+            },
+            origin: this.origin(),
+        }));
+        this.publishSignIn();
         for (const friend of this.friends.values()) {
             this.publishDiscovery(friend);
             this.publishPresence(friend, true);
@@ -118,12 +157,16 @@ export class Publisher {
                 manufacturer: 'Gaming Status Nintendo',
                 model: 'Nintendo Switch Online friend',
             },
-            origin: {
-                name: 'Gaming Status Nintendo',
-                sw_version: this.version,
-                support_url: this.supportUrl,
-            },
+            origin: this.origin(),
         }));
+    }
+
+    origin() {
+        return {
+            name: 'Gaming Status Nintendo',
+            sw_version: this.version,
+            support_url: this.supportUrl,
+        };
     }
 
     /** Sends a friend's state and attributes if they changed (or `force`). */

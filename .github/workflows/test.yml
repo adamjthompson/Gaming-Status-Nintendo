@@ -30,3 +30,9 @@ jobs:
         run: |
           node --version
           npm test
+
+      # It becomes the version's GitHub release (see build.yml).
+      - name: Check that the version has a changelog entry
+        run: |
+          VERSION=$(grep '^version:' gaming_status_nintendo/config.yaml | sed 's/version: *"//' | sed 's/"//')
+          python3 scripts/changelog_entry.py "$VERSION"
